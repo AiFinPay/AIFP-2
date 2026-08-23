@@ -47,7 +47,7 @@ flowchart LR
 request protected resource
 → receive HTTP 402 and accepted payment options
 → choose network and asset under agent policy
-→ bind payment to resource, amount, payee, nonce and expiry
+→ bind provider amount, fee profile, payee, resource, nonce and expiry
 → sign locally; private keys never leave the wallet boundary
 → verify and settle through the selected route
 → receive a signed, replay-resistant receipt
@@ -57,12 +57,25 @@ request protected resource
 
 ## Current economics
 
-| Route | Merchant/provider amount | AiFinPay protocol fee | Creator/referral fee |
-|---|---:|---:|---:|
-| **AIFP-2 with x402-compatible execution** | Provider-defined | **0% / 0 bps** | **0% / 0 bps** |
-| **AIFP-1 monetization** | Published action price | **1% / 100 bps, gross-inclusive** | 0% |
+AIFP-1 and AIFP-2 intentionally use different fee semantics.
 
-AIFP-2 must not silently fall back to AIFP-1 economics. Route class and fee profile are bound into the quote, transaction plan and receipt.
+| Route | Commercial amount | AiFinPay protocol fee | Merchant/provider result |
+|---|---:|---:|---:|
+| **AIFP-2 with x402-compatible execution** | Provider-defined price | **0% / 0 bps currently** | Provider receives **100% of provider-defined price** |
+| **AIFP-1 monetization** | Published gross action price | **1% / 100 bps of gross** | Merchant receives **99% of gross** |
+
+AIFP-2 is **provider-preserving**. Any AiFinPay AIFP-2 fee is a separate payer-side amount and must not reduce the provider-defined price.
+
+```text
+provider_amount = provider-defined price
+protocol_fee_amount = provider_amount × active AIFP-2 fee rate
+payer_total = provider_amount + protocol_fee_amount
+provider_settlement = provider_amount
+```
+
+The active AIFP-2 fee is currently **0%**, so `payer_total = provider_amount` today.
+
+A future non-zero AIFP-2 fee may be introduced only through an explicit **versioned settlement profile**. It must be added on top for the payer and must not reduce the provider amount. AIFP-2 must not silently fall back to AIFP-1 economics.
 
 ## x402 v2 compatibility
 
@@ -95,12 +108,19 @@ The implementation program spans thirteen network surfaces: nine EVM networks pl
 
 1. The wallet signs locally; APIs never receive a private key or recovery phrase.
 2. A client-supplied transaction hash is not sufficient evidence of payment.
-3. Network, asset, payee, amount, expiry, resource scope and payment identifier are bound before signing.
+3. Network, asset, payee, provider amount, protocol fee amount, payer total, expiry, resource scope and payment identifier are bound before signing.
 4. Amounts use integer atomic units with independently verified asset decimals.
 5. Duplicate payment identifiers, receipts and settlement consumption fail closed.
 6. A route is not advertised as payable unless the active verifier can validate it.
-7. AIFP-2 economics are exactly `0/0`; cross-route or stale-contract fallback fails closed.
-8. Deployment addresses and runtime hashes are independently pinned before the wallet signs.
+7. Current AIFP-2 economics are `0/0`; any future non-zero AiFinPay fee must use a versioned provider-preserving fee-on-top profile.
+8. AIFP-1 economics must never be substituted for AIFP-2.
+9. Deployment addresses and runtime hashes are independently pinned before the wallet signs.
+
+### Current settlement implementation boundary
+
+The current EVM v1.3 AIFP-2 splitter profile is fixed at `0/0`. At that profile, the provider receives the entire settlement amount.
+
+A non-zero future AIFP-2 fee requires a new versioned settlement profile/implementation that independently binds `provider_amount`, `protocol_fee_amount`, `payer_total` and the fee-profile version. Changing the current v1.3 splitter from `0/0` to a positive gross split would deduct the fee from the provider and is therefore not conformant with AIFP-2.
 
 ## Documentation
 

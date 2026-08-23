@@ -2,11 +2,13 @@
 
 ## Resource server
 
-1. Describe the protected method/resource and atomic price.
+1. Describe the protected method/resource and atomic provider price.
 2. Return HTTP `402` with one or more accepted payment options.
 3. Bind a short-lived payment requirement to method, URL/scope, amount, payee and nonce.
 4. On retry, verify the payment signature or AIFP receipt.
 5. Grant the exact purchased scope and record idempotent consumption.
+
+For the current AIFP-2 `0.1` profile, `amount_atomic` is the provider-defined amount and the payer total because the AiFinPay fee is 0%. The provider receives that amount in full. A future non-zero AiFinPay fee must use a new versioned provider-preserving profile with the fee added on top.
 
 ## Agent client
 
@@ -23,7 +25,7 @@ return fetch(resource, {
 });
 ```
 
-The example is conceptual. Production clients must validate trusted deployment pins, decimals, expiry and resource binding before signing.
+The example is conceptual. Production clients must validate trusted deployment pins, decimals, expiry, resource binding, route class and fee profile before signing.
 
 ## MCP tool
 

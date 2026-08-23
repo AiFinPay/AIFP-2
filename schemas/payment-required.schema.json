@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aifinpay.io/schemas/aifp-2/payment-required.schema.json",
   "title": "AIFP-2 Payment Required",
+  "description": "AIFP-2 0.1 payment requirement. Current fee is 0%, so amount_atomic is both the provider amount and payer total; the provider receives it in full.",
   "type": "object",
   "additionalProperties": false,
   "required": ["protocol", "version", "resource", "nonce", "expires_at", "accepts"],
@@ -22,9 +23,16 @@
           "scheme": { "type": "string", "enum": ["aifp2-exact", "x402-exact"] },
           "network": { "type": "string", "minLength": 3 },
           "asset": { "type": "string", "minLength": 1 },
-          "amount_atomic": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+          "amount_atomic": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "description": "Provider-defined amount. Under the current 0% AIFP-2 fee profile this is also the payer total."
+          },
           "pay_to": { "type": "string", "minLength": 1 },
-          "fee_bps": { "const": 0 },
+          "fee_bps": {
+            "const": 0,
+            "description": "Current AIFP-2 protocol fee. A future non-zero fee requires a new versioned provider-preserving schema/profile."
+          },
           "extra": { "type": "object" }
         }
       }

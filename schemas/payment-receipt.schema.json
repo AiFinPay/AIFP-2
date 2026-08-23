@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aifinpay.io/schemas/aifp-2/payment-receipt.schema.json",
   "title": "AIFP-2 Payment Receipt",
+  "description": "AIFP-2 0.1 receipt. Current fee is 0%, so amount_atomic is both the provider amount and payer total; the provider receives it in full.",
   "type": "object",
   "additionalProperties": false,
   "required": ["protocol", "version", "payment_id", "resource", "network", "asset", "amount_atomic", "pay_to", "settlement_ref", "issued_at", "expires_at", "issuer", "kid", "signature"],
@@ -12,7 +13,11 @@
     "resource": { "type": "string" },
     "network": { "type": "string" },
     "asset": { "type": "string" },
-    "amount_atomic": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "amount_atomic": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$",
+      "description": "Provider-defined amount. Under the current 0% AIFP-2 fee profile this is also the payer total."
+    },
     "pay_to": { "type": "string" },
     "settlement_ref": { "type": "string" },
     "issued_at": { "type": "string", "format": "date-time" },
