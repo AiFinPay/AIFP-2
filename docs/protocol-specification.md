@@ -39,15 +39,40 @@ Before signing, the payer MUST verify:
 
 1. the selected network and chain identifier;
 2. the asset contract/mint and decimals from an independent trusted source;
-3. the exact atomic amount and payee;
-4. route class `AIFP-2` and fee profile `0/0`;
+3. the exact provider amount, protocol fee amount and payer total;
+4. route class `AIFP-2` and the active versioned fee profile;
 5. expiry and resource binding;
 6. wallet policy, per-payment and cumulative limits;
 7. deployment address and runtime/program evidence when a contract route is used.
 
 Private keys and recovery phrases MUST NOT leave the wallet boundary.
 
-## 5. Settlement
+## 5. Economics
+
+AIFP-2 uses **provider-preserving, fee-on-top economics**.
+
+Canonical relationship:
+
+```text
+provider_amount = price defined by the merchant/provider
+protocol_fee_amount = provider_amount × active_aifp2_fee_rate
+payer_total = provider_amount + protocol_fee_amount
+provider_settlement = provider_amount
+```
+
+The merchant/provider MUST receive 100% of `provider_amount` before external network or settlement costs. Any AiFinPay protocol fee MUST be a separate payer-side amount and MUST NOT reduce the provider amount.
+
+The current AIFP-2 protocol fee is **0% / 0 bps**, so today:
+
+```text
+protocol_fee_amount = 0
+payer_total = provider_amount
+provider_settlement = provider_amount
+```
+
+A future non-zero AIFP-2 fee MUST be introduced through an explicit versioned settlement profile. A fee-profile change MUST NOT silently reuse AIFP-1 gross-inclusive economics and MUST NOT reinterpret an existing provider price as fee-inclusive.
+
+## 6. Settlement
 
 The settlement payload MUST be deterministic for the accepted option. The same `payment_id` MUST NOT be consumed twice. Amount arithmetic MUST use integer atomic units.
 
@@ -62,9 +87,11 @@ payStable(bytes32 paymentId, address token, uint256 grossAmount,
           string orderId)
 ```
 
-For AIFP-2, `ipCreator` is the zero address, `treasuryBps = 0` and `ipCreatorBps = 0`. ABI tuple/positional ambiguity is forbidden.
+The current EVM v1.3 AIFP-2 profile is fixed at `treasuryBps = 0` and `ipCreatorBps = 0`; therefore `grossAmount` currently equals the provider amount. ABI tuple/positional ambiguity is forbidden.
 
-## 6. Verification
+A future non-zero fee-on-top profile requires a settlement implementation whose transaction and event semantics bind `provider_amount`, `protocol_fee_amount` and `payer_total` independently. Implementations MUST NOT enable a non-zero AIFP-2 fee by changing the current v1.3 splitter from `0/0` to a gross-deducted split.
+
+## 7. Verification
 
 The verifier MUST retrieve authoritative settlement data and validate:
 
@@ -72,30 +99,31 @@ The verifier MUST retrieve authoritative settlement data and validate:
 - successful transaction/program execution;
 - expected contract/program and runtime profile;
 - payment identifier and no prior consumption;
-- exact token/mint, decimals, amount and payee;
+- exact token/mint, decimals, provider amount, protocol fee amount, payer total and payee;
 - expiry, order/resource binding and event/instruction semantics;
-- route economics.
+- route economics and fee-profile version.
 
 A transaction hash supplied by the client is only a lookup key.
 
-## 7. Receipt
+## 8. Receipt
 
 A receipt MUST be issued only after successful semantic verification. It MUST bind:
 
 - `payment_id`, transaction reference and finality evidence;
 - resource scope and original request digest;
 - payer identity or wallet reference when present;
-- network, asset, amount and payee;
+- network, asset, provider amount, protocol fee amount, payer total and payee;
+- fee-profile version;
 - issued and expiry times;
 - issuer key identifier and signature.
 
 The resource server MUST validate signature, issuer, audience, scope, expiry and replay state before granting access.
 
-## 8. Idempotency
+## 9. Idempotency
 
 Retries with the same idempotency key and identical request digest MUST return the same terminal result. Reuse with different content MUST fail. A post-settlement service failure MUST enter a recoverable reconciliation state rather than charging again.
 
-## 9. Errors
+## 10. Errors
 
 Errors SHOULD use stable codes including:
 
@@ -112,7 +140,7 @@ Errors SHOULD use stable codes including:
 - `receipt_invalid`
 - `confirmation_pending`
 
-## 10. Compatibility
+## 11. Compatibility
 
-x402 v2 compatibility is specified in [x402-compatibility.md](x402-compatibility.md). AIFP-2 MAY operate without an external facilitator. Compatibility adapters MUST NOT weaken AIFP-2 route pins, economics or verification.
+x402 v2 compatibility is specified in [x402-compatibility.md](x402-compatibility.md). AIFP-2 MAY operate without an external facilitator. Compatibility adapters MUST NOT weaken AIFP-2 route pins, provider-preserving economics or verification.
 
