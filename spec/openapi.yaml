@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: AiFinPay AIFP-2 Settlement API
   version: 0.1.0
-  description: Draft machine-readable interface for AIFP-2 route discovery, invoices, confirmation and receipts.
+  description: Draft machine-readable interface for AIFP-2 route discovery, invoices, confirmation and receipts. Current 0.1 economics preserve the provider amount in full with a 0% AiFinPay fee, so amount_atomic equals both provider amount and payer total.
   license:
     name: Apache-2.0
     identifier: Apache-2.0
@@ -85,7 +85,10 @@ components:
         route_class: { type: string, const: AIFP-2 }
         network: { type: string, examples: ['eip155:137'] }
         status: { type: string, enum: [DEPLOYED_DISABLED, VERIFIED_DISABLED, E2E_ACCEPTED, PAYMENTS_LIVE] }
-        fee_bps: { type: integer, const: 0 }
+        fee_bps:
+          type: integer
+          const: 0
+          description: Current AIFP-2 protocol fee. A future non-zero provider-preserving fee requires a new versioned profile/schema.
         assets:
           type: array
           items: { type: string }
@@ -95,7 +98,10 @@ components:
       properties:
         network: { type: string }
         asset: { type: string }
-        amount_atomic: { type: string, pattern: '^[1-9][0-9]*$' }
+        amount_atomic:
+          type: string
+          pattern: '^[1-9][0-9]*$'
+          description: Provider-defined amount in atomic units. Under the current 0% fee profile this is also the payer total.
         pay_to: { type: string }
         resource: { type: string }
         order_id: { type: string, minLength: 1, maxLength: 128 }
@@ -108,7 +114,10 @@ components:
             protocol: { type: string, const: AIFP-2 }
             version: { type: string, const: '0.1' }
             payment_id: { type: string, pattern: '^0x[0-9a-fA-F]{64}$' }
-            fee_bps: { type: integer, const: 0 }
+            fee_bps:
+              type: integer
+              const: 0
+              description: Current AIFP-2 fee. Provider receives amount_atomic in full.
             expires_at: { type: string, format: date-time }
             transaction: { type: object, additionalProperties: true }
     PaymentStatus:
