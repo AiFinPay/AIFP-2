@@ -22,7 +22,7 @@ One implementation may combine resource, verifier and receipt roles, but their s
 - `resource`: method and canonical resource URI or scope digest
 - `network`: CAIP-2 identifier where applicable
 - `asset`: canonical asset identifier/address
-- `amount_atomic`: unsigned integer string
+- `amount_atomic`: unsigned integer string; in current `0.1` / 0% fee profile this is both the provider amount and payer total
 - `pay_to`: destination or settlement profile merchant address
 - `expires_at`: RFC 3339 timestamp
 - `nonce`: unpredictable replay-prevention value
@@ -35,15 +35,17 @@ The resource server MUST NOT advertise a route that its current verifier cannot 
 
 ## 4. Authorization
 
-Before signing, the payer MUST verify:
+Before signing under the current `0.1` / 0% fee profile, the payer MUST verify:
 
 1. the selected network and chain identifier;
 2. the asset contract/mint and decimals from an independent trusted source;
-3. the exact provider amount, protocol fee amount and payer total;
-4. route class `AIFP-2` and the active versioned fee profile;
+3. the exact `amount_atomic` and payee;
+4. route class `AIFP-2` and `fee_bps = 0`;
 5. expiry and resource binding;
 6. wallet policy, per-payment and cumulative limits;
 7. deployment address and runtime/program evidence when a contract route is used.
+
+Because the current fee is 0%, `amount_atomic` is simultaneously the provider amount and payer total. A future fee-bearing profile MUST expose and bind provider amount, protocol fee amount and payer total separately before signing.
 
 Private keys and recovery phrases MUST NOT leave the wallet boundary.
 
@@ -68,9 +70,12 @@ The current AIFP-2 protocol fee is **0% / 0 bps**, so today:
 protocol_fee_amount = 0
 payer_total = provider_amount
 provider_settlement = provider_amount
+amount_atomic = provider_amount = payer_total
 ```
 
-A future non-zero AIFP-2 fee MUST be introduced through an explicit versioned settlement profile. A fee-profile change MUST NOT silently reuse AIFP-1 gross-inclusive economics and MUST NOT reinterpret an existing provider price as fee-inclusive.
+The current `0.1` machine-readable schemas therefore use one `amount_atomic` field plus `fee_bps = 0` without ambiguity.
+
+A future non-zero AIFP-2 fee MUST be introduced through an explicit versioned settlement profile. That future profile MUST add independently bound provider amount, protocol fee amount and payer total fields. A fee-profile change MUST NOT silently reuse AIFP-1 gross-inclusive economics and MUST NOT reinterpret an existing provider price as fee-inclusive.
 
 ## 6. Settlement
 
@@ -87,35 +92,38 @@ payStable(bytes32 paymentId, address token, uint256 grossAmount,
           string orderId)
 ```
 
-The current EVM v1.3 AIFP-2 profile is fixed at `treasuryBps = 0` and `ipCreatorBps = 0`; therefore `grossAmount` currently equals the provider amount. ABI tuple/positional ambiguity is forbidden.
+The current EVM v1.3 AIFP-2 profile is fixed at `treasuryBps = 0` and `ipCreatorBps = 0`; therefore `grossAmount` equals the provider amount and payer total. ABI tuple/positional ambiguity is forbidden.
 
-A future non-zero fee-on-top profile requires a settlement implementation whose transaction and event semantics bind `provider_amount`, `protocol_fee_amount` and `payer_total` independently. Implementations MUST NOT enable a non-zero AIFP-2 fee by changing the current v1.3 splitter from `0/0` to a gross-deducted split.
+A future non-zero fee-on-top profile requires a new settlement implementation whose transaction and event semantics bind `provider_amount`, `protocol_fee_amount` and `payer_total` independently. Implementations MUST NOT enable a non-zero AIFP-2 fee by changing the current v1.3 splitter from `0/0` to a gross-deducted split.
 
 ## 7. Verification
 
-The verifier MUST retrieve authoritative settlement data and validate:
+For the current `0.1` / 0% profile, the verifier MUST retrieve authoritative settlement data and validate:
 
 - correct network and finality policy;
 - successful transaction/program execution;
 - expected contract/program and runtime profile;
 - payment identifier and no prior consumption;
-- exact token/mint, decimals, provider amount, protocol fee amount, payer total and payee;
-- expiry, order/resource binding and event/instruction semantics;
-- route economics and fee-profile version.
+- exact token/mint, decimals, `amount_atomic` and payee;
+- `fee_bps = 0` and route class `AIFP-2`;
+- expiry, order/resource binding and event/instruction semantics.
+
+A future fee-bearing profile MUST additionally verify the independently bound provider amount, protocol fee amount, payer total and fee-profile version.
 
 A transaction hash supplied by the client is only a lookup key.
 
 ## 8. Receipt
 
-A receipt MUST be issued only after successful semantic verification. It MUST bind:
+A receipt MUST be issued only after successful semantic verification. Under the current `0.1` / 0% profile it MUST bind:
 
 - `payment_id`, transaction reference and finality evidence;
 - resource scope and original request digest;
 - payer identity or wallet reference when present;
-- network, asset, provider amount, protocol fee amount, payer total and payee;
-- fee-profile version;
+- network, asset, `amount_atomic` and payee;
 - issued and expiry times;
 - issuer key identifier and signature.
+
+A future fee-bearing receipt version MUST additionally bind provider amount, protocol fee amount, payer total and fee-profile version as separate fields.
 
 The resource server MUST validate signature, issuer, audience, scope, expiry and replay state before granting access.
 
