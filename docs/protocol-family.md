@@ -24,7 +24,7 @@ flowchart TD
 | Protocol | Canonical responsibility | Economics / authority | Current maturity |
 |---|---|---|---|
 | [AIFP-1](https://github.com/AiFinPay/AIFP-1) | Monetizes AI-agent access to websites, APIs, MCP tools, data and digital actions | Agent pays published gross action price; AiFinPay takes 1% from gross; merchant receives 99%; creator 0% | Draft protocol with implementation work; route evidence required |
-| [AIFP-2](https://github.com/AiFinPay/AIFP-2) | Executes programmable agent and machine-to-machine payments; provides an x402 v2 compatibility profile | Provider-defined price is preserved 100% for provider; AiFinPay fee is payer-side/on-top; current fee 0%; creator 0% | Draft protocol and source candidates; production activation gated |
+| [AIFP-2](https://github.com/AiFinPay/AIFP-2) | Executes programmable agent and machine-to-machine payments; provides an x402 v2 compatibility profile | Agent pays the provider-defined price; current fee 0%; profile `x402-gross-1` deducts 0–5% per merchant from the price (not active yet); creator 0% | Draft protocol and source candidates; production activation gated |
 | [AIFP-3](https://github.com/AiFinPay/AIFP-3) | Portable Agent Passport: identity, holder/issuer keys, status, permissions, reputation and multi-wallet bindings | Identity and permission layer; no payment fee | vNext implementation candidate; chain migration and E2E pending |
 | [AIFP-4](https://github.com/AiFinPay/AIFP-4) | Connects approved agent instructions to banking, treasury and SWIFT rails through appropriate licensed providers | Organization policy and provider terms | Draft/reference foundation; live corridors require partners and approvals |
 | [AIFP-5](https://github.com/AiFinPay/AIFP-5-Quantum-Safe-Financial-Protocol)¹ | Adds crypto-agile classical, hybrid and post-quantum authorization profiles | Security mode: `CLASSICAL_ONLY`, `HYBRID_REQUIRED`, `PQ_ONLY` | Private draft/reference implementation; no production deployment |
@@ -35,7 +35,7 @@ flowchart TD
 - HTTP `402 Payment Required` is a shared web primitive, not the identity of one AiFinPay protocol.
 - AIFP-1 owns merchant monetization, access pricing and the current 1% gross-deducted merchant-route economics.
 - AIFP-2 owns programmable payment execution and exposes an x402-compatible profile; x402 remains an open external standard.
-- AIFP-2 provider prices are provider-preserving: the provider receives its defined amount in full. Any AiFinPay AIFP-2 fee is a separate payer-side amount; it is currently 0% and may change only through an explicit versioned fee profile.
+- An agent never pays more than the published price under AIFP-2. The `0.1` fee is 0%. A non-zero fee is deducted from the price and exists only in an explicit versioned profile.
 - AIFP-3 identifies the agent and its wallets but does not execute a payment.
 - AIFP-6 decides whether an action is allowed; AIFP-5 proves the authorization; AIFP-1, AIFP-2 or AIFP-4 executes it.
 - A protocol specification, reference implementation and production-live route are separate status claims.

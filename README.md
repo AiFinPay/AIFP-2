@@ -57,25 +57,21 @@ request protected resource
 
 ## Current economics
 
-AIFP-1 and AIFP-2 intentionally use different fee semantics.
+In every AiFinPay profile the agent pays the published price. A fee is taken out of it and is never added for the agent.
 
 | Route | Commercial amount | AiFinPay protocol fee | Merchant/provider result |
 |---|---:|---:|---:|
-| **AIFP-2 with x402-compatible execution** | Provider-defined price | **0% / 0 bps currently** | Provider receives **100% of provider-defined price** |
+| **AIFP-2 `0.1`** (native profile) | Provider-defined price | **0% / 0 bps** | Provider receives **100% of the price** |
+| **AIFP-2 `x402-gross-1`** (standard x402, not active yet) | Provider-defined price | **0–5%, set per merchant** | Provider receives **the price minus the fee** |
 | **AIFP-1 monetization** | Published gross action price | **1% / 100 bps of gross** | Merchant receives **99% of gross** |
 
-AIFP-2 is **provider-preserving**. Any AiFinPay AIFP-2 fee is a separate payer-side amount and must not reduce the provider-defined price.
-
 ```text
-provider_amount = provider-defined price
-protocol_fee_amount = provider_amount × active AIFP-2 fee rate
-payer_total = provider_amount + protocol_fee_amount
-provider_settlement = provider_amount
+payer_total         = provider-defined price
+protocol_fee_amount = floor(payer_total × fee_bps / 10000)
+provider_amount     = payer_total − protocol_fee_amount
 ```
 
-The active AIFP-2 fee is currently **0%**, so `payer_total = provider_amount` today.
-
-A future non-zero AIFP-2 fee may be introduced only through an explicit **versioned settlement profile**. It must be added on top for the payer and must not reduce the provider amount. AIFP-2 must not silently fall back to AIFP-1 economics.
+Under `0.1` the rate is 0%, so all three rules reduce to `provider_amount = payer_total`. A non-zero fee exists only in the versioned profile `x402-gross-1`; see [the specification](docs/protocol-specification.md#5-economics). A rate is bound when the offer is made and never changes a payment that is already authorized.
 
 ## x402 v2 compatibility
 
@@ -112,15 +108,15 @@ The implementation program spans thirteen network surfaces: nine EVM networks pl
 4. Amounts use integer atomic units with independently verified asset decimals.
 5. Duplicate payment identifiers, receipts and settlement consumption fail closed.
 6. A route is not advertised as payable unless the active verifier can validate it.
-7. Current AIFP-2 economics are `0/0`; any future non-zero AiFinPay fee must use a versioned provider-preserving fee-on-top profile.
-8. AIFP-1 economics must never be substituted for AIFP-2.
+7. AIFP-2 `0.1` economics are `0/0`. A non-zero fee requires the versioned profile `x402-gross-1`, is deducted from the price, and never raises what the agent pays.
+8. One profile's economics must never be substituted for another's.
 9. Deployment addresses and runtime hashes are independently pinned before the wallet signs.
 
 ### Current settlement implementation boundary
 
 The current EVM v1.3 AIFP-2 splitter profile is fixed at `0/0`. At that profile, the provider receives the entire settlement amount.
 
-A non-zero future AIFP-2 fee requires a new versioned settlement profile/implementation that independently binds `provider_amount`, `protocol_fee_amount`, `payer_total` and the fee-profile version. Changing the current v1.3 splitter from `0/0` to a positive gross split would deduct the fee from the provider and is therefore not conformant with AIFP-2.
+A non-zero fee uses a separate settlement contract that binds the rate, the provider and the treasury into the payment address (profile `x402-gross-1`). Changing the v1.3 splitter from `0/0` to a positive split would alter payments authorized under `0.1` and is therefore not conformant.
 
 ## Documentation
 
