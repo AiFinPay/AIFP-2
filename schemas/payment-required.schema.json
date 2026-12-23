@@ -31,7 +31,7 @@
           "pay_to": { "type": "string", "minLength": 1 },
           "fee_bps": {
             "const": 0,
-            "description": "Protocol fee of profile 0.1. A non-zero fee uses profile x402-gross-1 and its own schema."
+            "description": "Current AIFP-2 protocol fee. A future non-zero fee requires a new versioned provider-preserving schema/profile."
           },
           "extra": { "type": "object" }
         }

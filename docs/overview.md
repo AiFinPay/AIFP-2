@@ -10,7 +10,6 @@ AIFP-2 is an open payment-execution protocol for software agents and machine-to-
 - Explicit network, asset and fee profiles.
 - Verifiable receipts with replay resistance.
 - x402 v2 interoperability through an optional compatibility adapter.
-- One price: a fee, where a profile has one, is deducted from it. A network cost is stated separately.
 - Multiple settlement rails without changing the protected-resource contract.
 
 ## Non-goals
