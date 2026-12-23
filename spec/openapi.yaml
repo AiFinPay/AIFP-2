@@ -88,7 +88,7 @@ components:
         fee_bps:
           type: integer
           const: 0
-          description: Protocol fee of profile 0.1. A non-zero fee uses profile x402-gross-1 (schemas/x402-gross-offer.schema.json).
+          description: Current AIFP-2 protocol fee. A future non-zero provider-preserving fee requires a new versioned profile/schema.
         assets:
           type: array
           items: { type: string }
