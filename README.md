@@ -57,21 +57,21 @@ request protected resource
 
 ## Current economics
 
-In every AiFinPay profile the agent pays the published price. A fee is taken out of it and is never added for the agent.
+A fee is always taken out of the published price and never added for the agent. The network cost is the agent's: on native routes the agent sends the transaction itself, and in `x402-gross-1`, where the facilitator sends it, the offer adds a stated amount for it.
 
 | Route | Commercial amount | AiFinPay protocol fee | Merchant/provider result |
 |---|---:|---:|---:|
 | **AIFP-2 `0.1`** (native profile) | Provider-defined price | **0% / 0 bps** | Provider receives **100% of the price** |
-| **AIFP-2 `x402-gross-1`** (standard x402, not active yet) | Provider-defined price | **0–5%, set per merchant** | Provider receives **the price minus the fee** |
+| **AIFP-2 `x402-gross-1`** (standard x402, not active yet) | Provider-defined price | **0–5%, set per merchant** | Provider receives **the price minus the fee**; the agent also pays the stated network cost |
 | **AIFP-1 monetization** | Published gross action price | **1% / 100 bps of gross** | Merchant receives **99% of gross** |
 
 ```text
-payer_total         = provider-defined price
-protocol_fee_amount = floor(payer_total × fee_bps / 10000)
-provider_amount     = payer_total − protocol_fee_amount
+payer_total         = provider-defined price + network_cost_amount
+protocol_fee_amount = floor(price × fee_bps / 10000)
+provider_amount     = price − protocol_fee_amount
 ```
 
-Under `0.1` the rate is 0%, so all three rules reduce to `provider_amount = payer_total`. A non-zero fee exists only in the versioned profile `x402-gross-1`; see [the specification](docs/protocol-specification.md#5-economics). A rate is bound when the offer is made and never changes a payment that is already authorized.
+Under `0.1` the rate and `network_cost_amount` are 0, so all three rules reduce to `provider_amount = payer_total`. A non-zero fee exists only in the versioned profile `x402-gross-1`; see [the specification](docs/protocol-specification.md#5-economics). A rate is bound when the offer is made and never changes a payment that is already authorized.
 
 ## x402 v2 compatibility
 
@@ -108,7 +108,7 @@ The implementation program spans thirteen network surfaces: nine EVM networks pl
 4. Amounts use integer atomic units with independently verified asset decimals.
 5. Duplicate payment identifiers, receipts and settlement consumption fail closed.
 6. A route is not advertised as payable unless the active verifier can validate it.
-7. AIFP-2 `0.1` economics are `0/0`. A non-zero fee requires the versioned profile `x402-gross-1`, is deducted from the price, and never raises what the agent pays.
+7. AIFP-2 `0.1` economics are `0/0`. A non-zero fee requires the versioned profile `x402-gross-1`, and is deducted from the price. Only a stated network cost may be added to it.
 8. One profile's economics must never be substituted for another's.
 9. Deployment addresses and runtime hashes are independently pinned before the wallet signs.
 

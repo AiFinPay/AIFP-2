@@ -24,23 +24,23 @@ Version 1 `X-PAYMENT` and `X-PAYMENT-RESPONSE` headers are legacy compatibility 
 
 ## AIFP-2 economics in x402 flows
 
-The `amount` in a standard x402 offer is the provider's price. An unmodified x402 client pays exactly that, and its own spending limit applies to that number.
+The `amount` in a standard x402 offer is the provider's price plus the stated network cost, if the profile has one. An unmodified x402 client pays exactly that, and its own spending limit applies to that number.
 
 ```text
-amount              = provider-defined price
-protocol_fee_amount = floor(amount × fee_bps / 10000)
-provider_amount     = amount − protocol_fee_amount
+amount              = provider-defined price + network_cost_amount
+protocol_fee_amount = floor(price × fee_bps / 10000)
+provider_amount     = price − protocol_fee_amount
 ```
 
 Under profile `0.1` the fee is 0%. Profile `x402-gross-1` carries a per-merchant fee of 0–5%; its rules are in [the specification](protocol-specification.md#52-profile-x402-gross-1).
 
-The `exact` scheme has one recipient and no fee field. The profile therefore uses a `payTo` address that commits to the split, and shows the breakdown in `extra` (`providerAmount`, `feeAmount`, `feeBps`, `feeProfileVersion`). A client may ignore `extra`: the signature over `payTo` already covers the terms. Shapes: [`x402-gross-offer.schema.json`](../schemas/x402-gross-offer.schema.json).
+The `exact` scheme has one recipient and no fee field. The profile therefore uses a `payTo` address that commits to the split, and shows the breakdown in `extra` (`providerAmount`, `feeAmount`, `gasAmount`, `feeBps`, `feeProfileVersion`). A client may ignore `extra`: the signature over `payTo` already covers the terms. Shapes: [`x402-gross-offer.schema.json`](../schemas/x402-gross-offer.schema.json).
 
 ## AIFP-2 extensions
 
 AIFP-2 may attach passport, policy, receipt, deployment-pin and fee-profile metadata as versioned extensions. A server MUST ignore unknown optional extensions and MUST reject unknown extensions marked critical.
 
-Under a fee-bearing profile, offers and payment records MUST state provider amount, protocol fee amount, rate and fee-profile version separately.
+Under a fee-bearing profile, offers and payment records MUST state provider amount, protocol fee amount, network cost, rate and fee-profile version separately.
 
 ## Facilitators
 

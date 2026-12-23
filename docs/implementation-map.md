@@ -18,7 +18,7 @@ AiFinPay fee:        0 bps
 creator fee:         0 bps
 ```
 
-A fee-bearing profile, `x402-gross-1`, is specified and implemented as a release candidate but not active: 0–500 bps per merchant, deducted from the price.
+A fee-bearing profile, `x402-gross-1`, is specified and implemented as a release candidate but not active: 0–500 bps per merchant, deducted from the price; the payer refunds the network cost as a stated amount on top.
 
 One profile's economics must never be substituted into another's route.
 
