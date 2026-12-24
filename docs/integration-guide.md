@@ -8,7 +8,7 @@
 4. On retry, verify the payment signature or AIFP receipt.
 5. Grant the exact purchased scope and record idempotent consumption.
 
-For the current AIFP-2 `0.1` profile, `amount_atomic` is the provider-defined amount and the payer total because the AiFinPay fee is 0%. The provider receives that amount in full. A future non-zero AiFinPay fee must use a new versioned provider-preserving profile with the fee added on top.
+For the current AIFP-2 `0.1` profile, `amount_atomic` is the provider-defined amount and the payer total because the AiFinPay fee is 0%. The provider receives that amount in full. Under the fee-bearing profile `x402-gross-1` the provider receives the price minus the merchant's fee, and the agent pays the price plus the network cost stated in the offer.
 
 ## Agent client
 

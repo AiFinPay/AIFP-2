@@ -1,6 +1,6 @@
 # AIFP-2 Implementation Map
 
-Last reconciled: **2026-08-23**.
+Last reconciled: **2026-08-23**; standard x402 facilitator row and economics: **2026-12-23**.
 
 This page separates the AIFP-2 protocol from the repositories that currently implement parts of it. A repository, contract address, passing unit test or historical deployment is not by itself evidence that an AIFP-2 route is production-ready.
 
@@ -18,7 +18,9 @@ AiFinPay fee:        0 bps
 creator fee:         0 bps
 ```
 
-AIFP-1 economics must never be substituted into an AIFP-2 route.
+A fee-bearing profile, `x402-gross-1`, is specified and implemented as a release candidate but not active: 0–500 bps per merchant, deducted from the price; the payer refunds the network cost as a stated amount on top.
+
+One profile's economics must never be substituted into another's route.
 
 ## Source precedence
 
@@ -39,6 +41,7 @@ An older note cannot override a newer approved economic or identity model. A dep
 | Public protocol | [`AiFinPay/AIFP-2`](https://github.com/AiFinPay/AIFP-2) | Normative behavior, schemas, architecture and acceptance rules | Draft 0.1; not a runtime |
 | Agent SDK + MCP | [`AiFinPay/sdk`](https://github.com/AiFinPay/sdk) | Client payment flow and facilitator adapters | x402 v2 EVM adapter/tests and settlement RC PR #26 are merged; package rollout and paid route acceptance are separate |
 | x402 v2 adapter | [`standard-x402.ts`](https://github.com/AiFinPay/sdk/blob/main/node/src/facilitators/standard-x402.ts) | `PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, CAIP-2, EIP-3009 and legacy-v1 compatibility | Non-EVM standard offers currently fail closed |
+| x402 facilitator, profile `x402-gross-1` | [`AiFinPay/AiFinPay-x402-Facilitator`](https://github.com/AiFinPay/AiFinPay-x402-Facilitator) | Verifies and settles stock x402 v2 `exact` payments and splits the fee | Release candidate; local-chain and local-fork evidence only; no public deployment, no external audit |
 | x402 conformance tests | [`x402-v2-is-named.test.ts`](https://github.com/AiFinPay/sdk/blob/main/node/tests/x402-v2-is-named.test.ts) | Transport and EVM exact-payment regression checks | Unit/conformance evidence, not paid E2E evidence |
 | Platform/backend | [`AiFinPay/aifinpay-web` PR #22](https://github.com/AiFinPay/aifinpay-web/pull/22) (private) | Unified 13-network route discovery/invoice control plane | Open stacked source RC, currently dependent on PR #17 and not mergeable; not deployed/live |
 | EVM settlement | [`AiFinPay/evm-contract` PR #9](https://github.com/AiFinPay/evm-contract/pull/9) | Immutable v1.3 `100/0` and `0/0` route profiles | Open source candidate; human review, deployment, runtime readback and paid E2E pending |
